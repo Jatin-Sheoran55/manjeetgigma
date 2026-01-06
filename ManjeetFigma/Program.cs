@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using Application;
+using System;
 public class Program
 {
     public static void Main(string[] args)
@@ -22,10 +23,8 @@ public class Program
         // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
         builder.Services.AddOpenApi();
 
-        var connection = builder.Configuration.GetConnectionString("DefaultConnection");
-        builder.Services.AddDbContext<ProjectContext>(option =>
-        option.UseSqlServer(connection));
-
+        builder.Services.AddDbContext<ProjectContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IOtpRepository, OtpRepository>();
         builder.Services.AddScoped<EmailService>();
@@ -101,9 +100,9 @@ public class Program
 
         app.UseHttpsRedirection();
 
-        //app.UseAuthentication();
-        //app.UseAuthorization();
-        //app.UseAuthorization();
+        app.UseAuthentication();
+        app.UseAuthorization();
+       
         app.MapControllers();
 
         app.Run();
