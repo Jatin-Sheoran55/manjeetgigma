@@ -8,6 +8,7 @@ namespace Data
         public ProjectContext(DbContextOptions<ProjectContext> opts) : base(opts) { }
         public DbSet<User> Users { get; set; }
         public DbSet<Otp> Otps { get; set; }
+        public DbSet<Offer> Offers { get; set; }
 
         protected override void OnModelCreating(ModelBuilder b)
         {

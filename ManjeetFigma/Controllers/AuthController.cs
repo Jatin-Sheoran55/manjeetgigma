@@ -27,14 +27,14 @@ namespace ManjeetFigma.Controllers
             catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
         }
 
-        [HttpPost("send-otp")]
-        public async Task<IActionResult> SendOtp([FromBody] OtpRequest request)
-        {
-            try { await _auth.SendOtpAsync(request); return Ok(new { message = "Otp sent." }); }
-            catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+        //[HttpPost("send-otp")]
+        //public async Task<IActionResult> SendOtp([FromBody] OtpRequest request)
+        //{
+        //    try { await _auth.SendOtpAsync(request); return Ok(new { message = "Otp sent." }); }
+        //    catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
 
 
-        }
+        //}
 
         [HttpPost("verify-otp")]
         public async Task<IActionResult> VerifyOtp([FromBody] VerifyOtpRequest request)
@@ -54,10 +54,17 @@ namespace ManjeetFigma.Controllers
         }
 
         [HttpPost("forgot-password")]
-        public async Task<IActionResult> Forgot([FromBody] OtpRequest request)
+        public async Task<IActionResult> Forgot([FromBody] ForgotPasswordDto request)
         {
-            try { await _auth.SendOtpAsync(request); return Ok(new { message = "Otp send for reset" }); }
-            catch (Exception ex) { return BadRequest(new { error = ex.Message }); }
+            try
+            {
+                await _auth.ForgotPasswordAsync(request);
+                return Ok(new { message = "Otp sent to your email" });
+            }
+            catch (Exception ex)
+            {
+                return BadRequest(new {error = ex.Message});
+            }
         }
 
         [HttpPost("reset-password")]

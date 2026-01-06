@@ -6,5 +6,5 @@ using System.Threading.Tasks;
 
 namespace Application.Dto
 {
-  public record ResetPasswordDto(string CountryCode, string PhoneNumber, string Code, string NewPassword);
+  public record ResetPasswordDto(int CountryCode, Int64 PhoneNumber, string Code, string NewPassword);
 }

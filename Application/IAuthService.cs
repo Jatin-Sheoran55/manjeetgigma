@@ -12,9 +12,10 @@ namespace Application
     public interface IAuthService
     {
         Task RegisterAsync(RegisterRequestDto request );
-        Task SendOtpAsync(OtpRequest request );
+        //Task SendOtpAsync(OtpRequest request );
         Task verifyOtpAsync(VerifyOtpRequest request );
         Task<string> LoginAsync(LoginRequestDto request);
         Task ResetPasswordAsync(VerifyOtpRequest verifyRequest, string newPassword );
+        Task ForgotPasswordAsync(ForgotPasswordDto request );
     }
 }
