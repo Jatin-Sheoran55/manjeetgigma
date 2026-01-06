@@ -13,7 +13,7 @@ namespace Data.Repositorys
         private readonly ProjectContext _db;
         public UserRepository(ProjectContext db) => _db = db;
 
-        public async Task<User?> GetByPhoneAsync(string countryCode, string phone) =>
+        public async Task<User?> GetByPhoneAsync(int countryCode, Int64 phone) =>
             await _db.Users.FirstOrDefaultAsync(u => u.CountryCode == countryCode && u.PhoneNumber == phone);
 
         public async Task<User?> GetByIdAsync(Guid id) =>

@@ -28,29 +28,12 @@ public class Program
 
         builder.Services.AddScoped<IUserRepository, UserRepository>();
         builder.Services.AddScoped<IOtpRepository, OtpRepository>();
+        builder.Services.AddScoped<EmailService>();
 
-
+        builder.Services.AddScoped<IOfferRepository, OfferRepository>();
+        builder.Services.AddScoped<IOfferService, OfferService>();
         builder.Services.AddScoped<IAuthService, AuthService>();
-        //builder.Services.AddAuthentication(options =>
-        //{
-        //    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-        //    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        //})
-        //.AddJwtBearer(options =>
-        //{
-        //    options.TokenValidationParameters = new TokenValidationParameters
-        //    {
-        //        ValidateIssuer = true,
-        //        ValidateAudience = true,
-        //        ValidateLifetime = true,
-        //        ValidateIssuerSigningKey = true,
-        //        ValidIssuer = config["Jwt:Issuer"],
-        //        ValidAudience = config["Jwt:Audience"],
-        //        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(config["Jwt:Secret"]))
-        //    };
-        //});
-
-        //builder.Services.AddControllers();
+      
 
 
         builder.Services.AddSwaggerGen(option =>
@@ -104,6 +87,7 @@ public class Program
 
 
         var app = builder.Build();
+        app.UseStaticFiles();
         app.UseSwagger();
         app.UseSwaggerUI();
 

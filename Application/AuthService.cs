@@ -19,12 +19,14 @@ namespace Application
         private readonly IUserRepository _users;
         private readonly IOtpRepository _otps;
         private readonly PasswordHasher<User> _hasher;
+        private readonly EmailService _email;
         private readonly IConfiguration _config;
 
-        public AuthService(IUserRepository users, IOtpRepository otps, IConfiguration config)
+        public AuthService(IUserRepository users, IOtpRepository otps, EmailService email, IConfiguration config)
         {
             _users = users;
             _otps = otps;
+            _email = email;
             _hasher = new PasswordHasher<User>();
             _config = config;
         }
@@ -37,6 +39,7 @@ namespace Application
 
             var user = new User
             {
+                UserName = request.UserName,
                 CountryCode = request.CountryCode,
                 PhoneNumber = request.PhoneNumber,
                 Email = request.Email
@@ -46,36 +49,31 @@ namespace Application
 
             await _users.AddAsync(user);
 
-            await SendOtpToUserAsync(user);
+            await SendOtpToEmailAsync(user);
         }
 
-        public async Task SendOtpAsync(OtpRequest request)
+        private async Task SendOtpToEmailAsync(User user)
         {
-            var user = await _users.GetByPhoneAsync(request.CountryCode, request.PhoneNumber)
-                ?? throw new Exception("user not found");
+            var otpCode = new Random().Next(100000, 999999).ToString();
 
-            await SendOtpToUserAsync(user);
-        }
-
-        private async Task SendOtpToUserAsync(User user)
-        {
-            var code = GenerateNumericCode(4);
             var otp = new Otp
             {
                 UserId = user.Id,
-                Code = code,
+                Code = otpCode,
                 ExpiresAt = DateTime.UtcNow.AddMinutes(5),
             };
             await _otps.AddAsync(otp);
-          
 
-            Console.WriteLine($"[OTP] to {user.CountryCode}{user.PhoneNumber}: {code}");
-            await Task.CompletedTask;
-            //Console.WriteLine($"[OTP] to {user.CountryCode}{user.PhoneNumber}:{code} ");
+            await _email.SendEmailAsync(
+                user.Email,
+                "Your OTP Code",
+                $"<h3> Your otp Is <b>{otpCode}</b></h3>");
         }
-       
+
+
+
         public async Task verifyOtpAsync(VerifyOtpRequest request)
-        
+
         {
             var user = await _users.GetByPhoneAsync(request.CountryCode, request.PhoneNumber)
                 ?? throw new Exception("User not found");
@@ -146,5 +144,31 @@ namespace Application
 
 
         }
+
+        public async Task ForgotPasswordAsync(ForgotPasswordDto request)
+        {
+            var user = await _users.GetByPhoneAsync(request.CountryCode, request.PhoneNumber)
+                ?? throw new Exception("User not found");
+
+            if (user.Email != request.Email)
+                throw new Exception("Email does not match registered email");
+
+            var otpCode = new Random().Next(100000, 999999).ToString();
+
+            var otp = new Otp
+            {
+                UserId = user.Id,
+                Code = otpCode,
+                ExpiresAt = DateTime.UtcNow.AddMinutes(5),
+            };
+
+            await _otps.AddAsync(otp);
+
+            await _email.SendEmailAsync(
+                user.Email,
+                "Reset Password OTP",
+                $"<h3>Your Password Reset OTP is <b>{otpCode}</b></h3>");
+        }
+
     }
 }

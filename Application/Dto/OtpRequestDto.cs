@@ -7,6 +7,6 @@ using System.Threading.Tasks;
 namespace Application.Dto
 {
    
-        public record OtpRequest(string CountryCode, string PhoneNumber);
+        public record OtpRequest(int CountryCode, Int64 PhoneNumber);
     
 }

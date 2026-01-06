@@ -7,6 +7,6 @@ using System.Threading.Tasks;
 namespace Application.Dto
 {
     
-        public record LoginRequestDto(string CountryCode, string PhoneNumber, string Password);
+        public record LoginRequestDto(int CountryCode, Int64 PhoneNumber, string Password);
     
 }
